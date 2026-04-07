@@ -1,0 +1,218 @@
+/* ============================================================
+   style.css — Controls how every element looks on the page.
+   CSS works by "selecting" an element and then setting rules.
+   Format:  selector { property: value; }
+   ============================================================ */
+
+
+/* --- PAGE BODY --- */
+body {
+  /* Targets the entire page */
+
+  font-family: Arial, sans-serif;
+  /* Sets the font for all text on the page. */
+  /* "Arial, sans-serif" means: use Arial if available, otherwise use any sans-serif font. */
+
+  background-color: #f0f4f8;
+  /* Sets the page background to a light blue-grey. */
+  /* #f0f4f8 is a "hex color code" — a 6-digit code that represents a specific color. */
+
+  color: #333;
+  /* Sets the default text color to dark grey (not full black, which is easier on the eyes). */
+
+  padding: 40px;
+  /* Adds 40 pixels of space between the browser edge and the page content on all sides. */
+
+  max-width: 500px;
+  /* The content will never grow wider than 500 pixels, even on a large monitor. */
+
+  margin: 0 auto;
+  /* Centers the content horizontally on the screen. */
+  /* "0" = no top/bottom margin. "auto" = equal left/right margins (which centers it). */
+}
+
+
+/* --- MAIN HEADING --- */
+h1 {
+  /* Targets every <h1> element on the page. */
+
+  color: #4a90d9;
+  /* Makes the heading a medium blue. */
+}
+
+
+/* --- ADD HABIT ROW (input + button container) --- */
+.add-habit {
+  /* The dot means this targets elements with class="add-habit". */
+
+  display: flex;
+  /* Flexbox layout: lines up child elements (input + button) side by side in a row. */
+  /* Without this, they would stack vertically. */
+
+  gap: 8px;
+  /* Adds 8 pixels of space between the input and the button. */
+
+  margin-bottom: 24px;
+  /* Adds 24 pixels of space below this row, separating it from the habit list. */
+}
+
+
+/* --- TEXT INPUT BOX --- */
+#habit-input {
+  /* The # means this targets the element with id="habit-input". */
+
+  flex: 1;
+  /* Tells this element to grow and fill all remaining space in the flex row. */
+  /* The button stays its natural size; the input takes up everything else. */
+
+  padding: 10px;
+  /* Adds space inside the input box so the text isn't squished against the edges. */
+
+  font-size: 16px;
+  /* Sets the size of the text typed inside the input. */
+
+  border: 2px solid #ccc;
+  /* Draws a 2px solid border around the input in light grey. */
+
+  border-radius: 6px;
+  /* Rounds the corners of the input box by 6 pixels. */
+
+  outline: none;
+  /* Removes the browser's default blue glow when the input is clicked. */
+  /* We'll add our own focus style below. */
+}
+
+#habit-input:focus {
+  /* :focus is a "pseudo-class" — it applies only when the user clicks into the input. */
+
+  border-color: #4a90d9;
+  /* Changes the border to blue when the input is active/focused. */
+}
+
+
+/* --- ADD BUTTON --- */
+#add-btn {
+  /* Targets the element with id="add-btn". */
+
+  padding: 10px 16px;
+  /* Adds space inside the button. "10px 16px" = 10px top/bottom, 16px left/right. */
+
+  font-size: 16px;
+  /* Makes the button text the same size as the input text. */
+
+  background-color: #4a90d9;
+  /* Blue background for the button. */
+
+  color: white;
+  /* White text on the blue background. */
+
+  border: none;
+  /* Removes the default grey border that browsers add to buttons. */
+
+  border-radius: 6px;
+  /* Rounds the button corners to match the input box. */
+
+  cursor: pointer;
+  /* Changes the mouse cursor to a hand/pointer when hovering over the button. */
+  /* Without this, the cursor stays as the default arrow. */
+}
+
+#add-btn:hover {
+  /* :hover applies only when the mouse is over the button. */
+
+  background-color: #357abd;
+  /* Darkens the blue slightly to give visual feedback that it's clickable. */
+}
+
+
+/* --- HABIT LIST --- */
+#habit-list {
+  /* Targets the <ul id="habit-list"> element. */
+
+  list-style: none;
+  /* Removes the default bullet points that browsers add to <ul> lists. */
+
+  padding: 0;
+  /* Removes the default left indent that browsers add to <ul> lists. */
+}
+
+
+/* --- INDIVIDUAL HABIT ROW --- */
+.habit-item {
+  /* Targets each <li class="habit-item"> created by JavaScript. */
+
+  display: flex;
+  /* Lines up the left side (checkbox + name) and the delete button side by side. */
+
+  align-items: center;
+  /* Vertically centers the checkbox, name, and delete button in the row. */
+
+  justify-content: space-between;
+  /* Pushes the left side and the delete button to opposite ends of the row. */
+
+  background-color: white;
+  /* White card background for each habit row. */
+
+  padding: 12px 16px;
+  /* Space inside the card: 12px top/bottom, 16px left/right. */
+
+  margin-bottom: 10px;
+  /* Space between each habit card. */
+
+  border-radius: 8px;
+  /* Rounded corners on the card. */
+
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  /* Adds a subtle shadow below each card to make it look lifted off the page. */
+  /* rgba(0,0,0,0.1) = black at 10% opacity (very faint). */
+}
+
+
+/* --- LEFT SIDE OF HABIT ROW (checkbox + name) --- */
+.habit-left {
+  display: flex;
+  /* Lines up the checkbox and the habit name side by side. */
+
+  align-items: center;
+  /* Vertically centers them. */
+
+  gap: 10px;
+  /* 10px of space between the checkbox and the text. */
+}
+
+
+/* --- COMPLETED HABIT TEXT --- */
+.habit-item.done .habit-name {
+  /* This targets .habit-name ONLY when it's inside a .habit-item that also has .done. */
+  /* JavaScript adds the "done" class when the checkbox is ticked. */
+
+  text-decoration: line-through;
+  /* Draws a line through the text (strikethrough effect). */
+
+  color: #aaa;
+  /* Fades the text to light grey to show it's completed. */
+}
+
+
+/* --- DELETE BUTTON --- */
+.delete-btn {
+  background: none;
+  /* Removes any background color — makes it invisible/transparent. */
+
+  border: none;
+  /* Removes the default button border. */
+
+  color: #e74c3c;
+  /* Red color for the ✕ symbol. */
+
+  font-size: 18px;
+  /* Makes the ✕ a bit larger so it's easy to click. */
+
+  cursor: pointer;
+  /* Shows the hand cursor on hover. */
+}
+
+.delete-btn:hover {
+  color: #c0392b;
+  /* Darkens the red slightly when hovered, giving click feedback. */
+}
