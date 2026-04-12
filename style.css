@@ -90,8 +90,32 @@ h1 {
 }
 
 
-/* --- ADD BUTTON --- */
-#add-btn {
+/* --- CATEGORY DROPDOWN --- */
+#category-input {
+  /* Targets the <select id="category-input"> dropdown. */
+
+  padding: 10px;
+  /* Matches the padding on the text input so they sit at the same height. */
+
+  font-size: 16px;
+  /* Matches the font size of the text input. */
+
+  border: 2px solid #ccc;
+  /* Same border style as the text input for visual consistency. */
+
+  border-radius: 6px;
+  /* Rounded corners to match. */
+
+  background-color: white;
+  /* Makes the dropdown clearly white against the grey page background. */
+
+  cursor: pointer;
+  /* Shows the hand cursor so the user knows it's interactive. */
+}
+
+
+/* --- ADD HABIT TRIGGER BUTTON --- */
+#open-modal-btn {
   /* Targets the element with id="add-btn". */
 
   padding: 10px 16px;
@@ -117,7 +141,7 @@ h1 {
   /* Without this, the cursor stays as the default arrow. */
 }
 
-#add-btn:hover {
+#open-modal-btn:hover {
   /* :hover applies only when the mouse is over the button. */
 
   background-color: #357abd;
@@ -194,6 +218,45 @@ h1 {
 }
 
 
+/* --- CATEGORY HEADING --- */
+.category-heading {
+  /* Targets the <li class="category-heading"> elements added by renderHabits(). */
+
+  list-style: none;
+  /* Removes any bullet point. */
+
+  font-size: 13px;
+  /* Slightly smaller than body text — a label, not a dominant headline. */
+
+  font-weight: bold;
+  /* Makes it stand out without being large. */
+
+  text-transform: uppercase;
+  /* "health" becomes "HEALTH" — a common pattern for subtle section labels. */
+
+  letter-spacing: 1px;
+  /* Spreads the letters slightly — pairs well with uppercase for a clean look. */
+
+  color: #888;
+  /* Medium grey — present but not competing with the habit names. */
+
+  margin-top: 20px;
+  /* Breathing room above each category section. */
+
+  margin-bottom: 6px;
+  /* Small gap between the heading and the first habit card below it. */
+
+  padding: 0;
+}
+
+.category-heading:first-child {
+  /* Targets the very first heading in the list. */
+
+  margin-top: 0;
+  /* Removes the extra gap above the first category so it sits flush. */
+}
+
+
 /* --- DELETE BUTTON --- */
 .delete-btn {
   background: none;
@@ -215,4 +278,143 @@ h1 {
 .delete-btn:hover {
   color: #c0392b;
   /* Darkens the red slightly when hovered, giving click feedback. */
+}
+
+
+/* ============================================================
+   MODAL OVERLAY
+   The full-screen dimmed layer that sits behind the popup box.
+   ============================================================ */
+#modal-overlay {
+  position: fixed;
+  /* fixed = stays in place even if the user scrolls the page. */
+
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  /* These four rules together make it cover every pixel of the screen. */
+
+  background-color: rgba(0, 0, 0, 0.5);
+  /* Semi-transparent black: dims the page behind the modal. */
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /* Centers the modal box horizontally and vertically inside the overlay. */
+
+  z-index: 100;
+  /* Sits on top of all other page content. Higher number = closer to the user. */
+}
+
+#modal-overlay.hidden {
+  display: none;
+  /* Fully removes the overlay from the page when not in use. */
+  /* Using display:none (not just opacity:0) ensures hidden elements */
+  /* can't be reached by keyboard Tab navigation. */
+}
+
+
+/* ============================================================
+   MODAL BOX
+   The white popup card centered on the overlay.
+   ============================================================ */
+#modal-box {
+  background-color: white;
+  border-radius: 10px;
+  padding: 28px 32px;
+  width: 100%;
+  max-width: 420px;
+  /* Never wider than 420px, but shrinks on small screens. */
+
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+  /* Larger shadow than habit cards — makes the popup feel elevated. */
+}
+
+
+/* ============================================================
+   MODAL HEADER (title + close button row)
+   ============================================================ */
+#modal-header {
+  display: flex;
+  justify-content: space-between;
+  /* Title on the left, × button on the right. */
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+#modal-title {
+  font-size: 20px;
+  color: #333;
+  margin: 0;
+  /* Reset default h2 margin so the header row stays tight. */
+}
+
+
+/* ============================================================
+   MODAL CLOSE BUTTON (the × in the top-right corner)
+   ============================================================ */
+#modal-close-btn {
+  background: none;
+  border: none;
+  font-size: 22px;
+  color: #888;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0;
+}
+
+#modal-close-btn:hover {
+  color: #333;
+}
+
+
+/* ============================================================
+   MODAL FORM FIELDS (labels, inputs inside the modal)
+   ============================================================ */
+#modal-box label {
+  display: block;
+  /* Each label sits on its own line above the field. */
+  font-size: 14px;
+  font-weight: bold;
+  color: #555;
+  margin-bottom: 6px;
+  margin-top: 16px;
+}
+
+#modal-box label:first-of-type {
+  margin-top: 0;
+  /* No extra space above the very first label. */
+}
+
+/* Make the inputs fill the full width of the modal box. */
+#habit-input,
+#category-input {
+  width: 100%;
+  box-sizing: border-box;
+  /* box-sizing:border-box means padding is included in the width, */
+  /* so the inputs don't accidentally overflow the modal box. */
+}
+
+
+/* ============================================================
+   SAVE HABIT BUTTON (inside the modal)
+   ============================================================ */
+#save-habit-btn {
+  display: block;
+  width: 100%;
+  /* Full-width button — standard for modal forms. */
+
+  margin-top: 24px;
+  padding: 12px;
+  font-size: 16px;
+  background-color: #4a90d9;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+#save-habit-btn:hover {
+  background-color: #357abd;
 }

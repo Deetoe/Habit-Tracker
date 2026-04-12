@@ -37,18 +37,51 @@
     <!-- A <div> is a generic container — just a box to group things together. -->
     <!-- class="add-habit" lets CSS style this specific div (see style.css). -->
 
-      <input type="text" id="habit-input" placeholder="Enter a new habit..." />
-      <!-- An input box where the user types a new habit. -->
-      <!-- type="text" means it accepts plain text (vs. type="number", type="password", etc.) -->
-      <!-- id="habit-input" is a unique name so JavaScript can find and read this element. -->
-      <!-- placeholder= is the grey hint text shown before the user types anything. -->
-
-      <button id="add-btn">Add Habit</button>
-      <!-- A clickable button labelled "Add Habit". -->
-      <!-- id="add-btn" is a unique name so JavaScript can detect when it is clicked. -->
+      <button id="open-modal-btn">+ Add Habit</button>
+      <!-- Clicking this button opens the modal form where the user fills in habit details. -->
+      <!-- id="open-modal-btn" lets JavaScript detect when it is clicked. -->
 
     </div>
     <!-- End of the .add-habit container. -->
+
+    <!-- MODAL OVERLAY -->
+    <!-- The full-screen dimmed background. Starts hidden via the "hidden" class. -->
+    <div id="modal-overlay" class="hidden">
+
+      <!-- MODAL BOX -->
+      <!-- The white popup card centered on the overlay. -->
+      <div id="modal-box">
+
+        <!-- MODAL HEADER: title + close button -->
+        <div id="modal-header">
+          <h2 id="modal-title">Add New Habit</h2>
+          <button id="modal-close-btn">&times;</button>
+          <!-- &times; is the HTML entity for the × character. -->
+        </div>
+
+        <!-- HABIT NAME -->
+        <label for="habit-input">Habit name</label>
+        <!-- <label> links text to an input. Clicking the label focuses the input. -->
+        <!-- "for" must match the input's "id" to create that link. -->
+        <input type="text" id="habit-input" placeholder="Enter a new habit..." />
+
+        <!-- CATEGORY DROPDOWN -->
+        <label for="category-input">Category</label>
+        <select id="category-input">
+          <option value="General">General</option>
+          <option value="Health">Health</option>
+          <option value="Productivity">Productivity</option>
+          <option value="Hygiene">Hygiene</option>
+        </select>
+
+        <!-- SAVE BUTTON -->
+        <button id="save-habit-btn">Save Habit</button>
+
+      </div>
+      <!-- End #modal-box -->
+
+    </div>
+    <!-- End #modal-overlay -->
 
     <ul id="habit-list"></ul>
     <!-- An unordered list (bullet list) that starts empty. -->

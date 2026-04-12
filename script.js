@@ -13,6 +13,19 @@
 // We use "let" (not "const") because this list will change over time.
 let habits = JSON.parse(localStorage.getItem("habits")) || [];
 
+// MIGRATION: Give any habit loaded from storage a "General" category
+// if it was saved before categories were added to the app.
+// .map() loops through an array and returns a new version of each item.
+habits = habits.map(function (habit) {
+  if (!habit.category) {
+    // If "category" is missing or undefined, fill it in with "General".
+    // If it already exists, the if-block is skipped and the habit is untouched.
+    habit.category = "General";
+  }
+  return habit;
+  // "return habit" gives back the (possibly updated) habit so .map() can collect it.
+});
+
 // Breaking that line down piece by piece:
 //
 // localStorage
@@ -73,58 +86,61 @@ function renderHabits() {
   // Wipes the entire list clean before redrawing it.
   // This prevents habits from appearing twice if we render again after a change.
 
-  habits.forEach(function (habit, index) {
-    // .forEach() loops through every item in the habits array, one by one.
-    // For each item it runs the function we pass in.
-    //
-    // "habit" = the current item, e.g. { name: "Exercise", done: false }
-    // "index" = the position number of this item (0, 1, 2, 3...)
-    //   Arrays start at 0, so the first habit is habits[0].
-    //   We need index to know WHICH habit to toggle or delete later.
+  // --- PASS 1: Collect unique category names in the order they appear ---
 
-    const li = document.createElement("li");
-    // Creates a brand new <li> element in memory (not on screen yet).
-    // We'll build it up and then attach it to the page.
+  const categories = [];
+  // Start with an empty array to hold category names we discover.
 
-    li.className = "habit-item" + (habit.done ? " done" : "");
-    // Sets the CSS class(es) on this <li>.
-    //
-    // (habit.done ? " done" : "") is a TERNARY OPERATOR — a compact if/else:
-    //   habit.done is either true or false.
-    //   If true  → result is " done"  → li gets class "habit-item done"
-    //   If false → result is ""       → li gets class "habit-item"
-    //
-    // The "done" class triggers the strikethrough style in CSS.
+  habits.forEach(function (habit) {
+    if (!categories.includes(habit.category)) {
+      // .includes() checks if the value is already in the array (returns true/false).
+      // If we haven't seen this category yet, add it.
+      categories.push(habit.category);
+    }
+  });
 
-    li.innerHTML = `
-      <div class="habit-left">
-        <input type="checkbox" ${habit.done ? "checked" : ""} onchange="toggleHabit(${index})" />
-        <span class="habit-name">${habit.name}</span>
-      </div>
-      <button class="delete-btn" onclick="deleteHabit(${index})">✕</button>
-    `;
-    // .innerHTML lets us write HTML directly as a string to fill the element.
-    //
-    // Backticks ` ` are a "template literal" — they allow multi-line strings
-    // and let us embed JavaScript values using ${ }.
-    //
-    // ${habit.done ? "checked" : ""}
-    //   → If the habit is done, adds the word "checked" to the checkbox HTML,
-    //     which makes the checkbox appear ticked. Otherwise adds nothing.
-    //
-    // onchange="toggleHabit(${index})"
-    //   → When the checkbox is ticked/unticked, call toggleHabit() with this habit's index.
-    //   → ${index} gets replaced with the actual number, e.g. toggleHabit(0)
-    //
-    // ${habit.name}
-    //   → Gets replaced with the actual habit name, e.g. "Exercise"
-    //
-    // onclick="deleteHabit(${index})"
-    //   → When the ✕ button is clicked, call deleteHabit() with this habit's index.
+  // --- PASS 2: For each category, render a heading then its habits ---
 
-    list.appendChild(li);
-    // Takes the <li> we built in memory and attaches it to the <ul> on the page.
-    // "append" = add to the end. "Child" = nested inside the parent element.
+  categories.forEach(function (category) {
+    // Loop through the category names we just collected.
+
+    // -- Render the category heading --
+    const heading = document.createElement("li");
+    heading.className = "category-heading";
+    // A new CSS class we'll style in the next step.
+
+    heading.textContent = category;
+    // .textContent sets the visible text of the element.
+    // e.g. if category is "Health", the heading shows "Health".
+
+    list.appendChild(heading);
+
+    // -- Render each habit that belongs to this category --
+    habits.forEach(function (habit, index) {
+      // Loop through ALL habits, but skip ones that don't belong here.
+
+      if (habit.category !== category) return;
+      // "return" inside a forEach skips to the next iteration (like "continue" in other languages).
+      // "!==" means "not exactly equal" — so we skip habits from other categories.
+
+      const li = document.createElement("li");
+      // Creates a brand new <li> element in memory (not on screen yet).
+
+      li.className = "habit-item" + (habit.done ? " done" : "");
+      // Same as before — adds the "done" class if the habit is completed.
+
+      li.innerHTML = `
+        <div class="habit-left">
+          <input type="checkbox" ${habit.done ? "checked" : ""} onchange="toggleHabit(${index})" />
+          <span class="habit-name">${habit.name}</span>
+        </div>
+        <button class="delete-btn" onclick="deleteHabit(${index})">✕</button>
+      `;
+      // Identical to the original — the index still refers to the habit's position
+      // in the global habits array, so toggleHabit() and deleteHabit() work unchanged.
+
+      list.appendChild(li);
+    });
   });
 }
 
@@ -138,6 +154,13 @@ function addHabit() {
   const input = document.getElementById("habit-input");
   // Finds the <input id="habit-input"> text box in the HTML.
 
+  const categoryInput = document.getElementById("category-input");
+  // Finds the <select id="category-input"> dropdown in the HTML.
+
+  const category = categoryInput.value;
+  // .value on a <select> gives us the "value" attribute of whichever <option> is selected.
+  // e.g. if "Health" is chosen, category will be the string "Health".
+
   const name = input.value.trim();
   // input.value  → The text currently typed in the input box.
   // .trim()      → Removes any accidental spaces at the start or end.
@@ -148,7 +171,8 @@ function addHabit() {
   // If the name is an empty string (user typed nothing), we exit the function
   // immediately using "return" — so no blank habit gets added.
 
-  habits.push({ name: name, done: false });
+  habits.push({ name: name, done: false, category: category });
+  // Added "category: category" — the habit object now stores which category was selected.
   // .push() adds a new item to the END of an array.
   //
   // { name: name, done: false } is a JavaScript OBJECT.
@@ -165,6 +189,9 @@ function addHabit() {
 
   renderHabits();
   // Redraws the list on screen so the new habit appears immediately.
+
+  closeModal();
+  // Closes the modal after successfully adding the habit.
 }
 
 
@@ -214,31 +241,89 @@ function deleteHabit(index) {
 
 
 // ============================================================
+// SECTION 7a: MODAL OPEN / CLOSE
+// ============================================================
+
+function openModal() {
+  const overlay = document.getElementById("modal-overlay");
+
+  overlay.classList.remove("hidden");
+  // "classList" is the list of CSS classes on an element.
+  // .remove("hidden") takes "hidden" off the list, making the overlay visible.
+
+  document.getElementById("habit-input").focus();
+  // Moves the keyboard cursor into the text field automatically,
+  // so the user can start typing immediately without clicking.
+}
+
+function closeModal() {
+  const overlay = document.getElementById("modal-overlay");
+
+  overlay.classList.add("hidden");
+  // Puts "hidden" back on the overlay, triggering display:none in CSS.
+
+  // Clear the fields so the modal starts blank next time it opens.
+  document.getElementById("habit-input").value = "";
+  document.getElementById("category-input").selectedIndex = 0;
+  // selectedIndex = 0 resets the dropdown back to its first option ("General").
+}
+
+
+// ============================================================
 // SECTION 7: EVENT LISTENERS
 // ============================================================
 // Event listeners "watch" an element and wait for something to happen.
 // When it does, they call a function.
 
-document.getElementById("add-btn").addEventListener("click", addHabit);
-// Finds the Add Habit button and listens for a "click" event.
-// When clicked → calls addHabit().
-// Note: we write addHabit WITHOUT () here.
-//   addHabit   → passes the function itself (to be called later when clicked)
-//   addHabit() → would call it immediately right now (not what we want)
+// --- Open the modal when the "+ Add Habit" button is clicked ---
+document.getElementById("open-modal-btn").addEventListener("click", openModal);
 
-document.getElementById("habit-input").addEventListener("keydown", function (event) {
-  // Finds the text input and listens for a "keydown" event.
-  // "keydown" fires every time the user presses any key while the input is focused.
+
+// --- Close the modal via the × button ---
+document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+
+
+// --- Close the modal by clicking the dimmed overlay background ---
+document.getElementById("modal-overlay").addEventListener("click", function (event) {
+  // This listener fires when ANYTHING inside the overlay is clicked,
+  // including the modal box. We only want to close when the DIM AREA is clicked.
   //
-  // The browser automatically passes an "event" object into this function.
-  // It contains information about what just happened — including which key was pressed.
+  // event.target     → the element the user actually clicked on.
+  // event.currentTarget → the element this listener is attached to (the overlay).
+  // If they are the same, the user clicked the dim area — not inside the modal box.
+
+  if (event.target === event.currentTarget) {
+    closeModal();
+  }
+});
+
+
+// --- Save via the Save Habit button inside the modal ---
+document.getElementById("save-habit-btn").addEventListener("click", addHabit);
+// addHabit() already calls closeModal() at the end, so no extra work needed here.
+
+
+// --- Keyboard shortcuts: Enter to save, Escape to close ---
+document.addEventListener("keydown", function (event) {
+  // Listen on the whole document so Escape works no matter which
+  // element is focused inside the modal.
+
+  const overlay = document.getElementById("modal-overlay");
+  const modalIsOpen = !overlay.classList.contains("hidden");
+  // .contains("hidden") returns true if "hidden" is in the class list.
+  // We flip it with ! so modalIsOpen is true when the modal is visible.
+
+  if (!modalIsOpen) return;
+  // If the modal is closed, ignore all keystrokes — don't interfere
+  // with any other keyboard behaviour on the page.
+
+  if (event.key === "Escape") {
+    closeModal();
+  }
 
   if (event.key === "Enter") {
-    // event.key → the name of the key that was pressed, e.g. "a", "Shift", "Enter".
-    // If the user pressed Enter, add the habit.
-
     addHabit();
-    // Call addHabit — same as clicking the button, but triggered by the keyboard.
+    // addHabit() validates input, saves, and calls closeModal() if valid.
   }
 });
 
